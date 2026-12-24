@@ -41,7 +41,7 @@ module.exports = async function (req, res) {
   if (problem) return res.status(400).json({ error: "invalid_caguama", message: problem });
 
   const s = split();
-  const id = caguamaId();
+  const id = require("node:crypto").randomUUID();
   const code = shareCode();
 
   const params = new URLSearchParams();
