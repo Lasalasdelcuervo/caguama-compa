@@ -84,15 +84,18 @@
     x.restore();
   }
 
-  /* Silueta de caguama: cuello largo, hombro gradual y cuerpo
-     RECTO (cilíndrico) de y 200 a y 356. Coordenadas en 300x380. */
+  /* Silueta de caguama: CUELLO LARGO Y RECTO (y 58 a y 150), hombro
+     gradual (y 150 a y 200) y CUERPO RECTO (cilíndrico, y 200 a
+     y 356). Coordenadas en 300x380. */
   function bottlePath(x) {
     x.beginPath();
     x.moveTo(96, 356);
     x.lineTo(96, 200);
-    x.bezierCurveTo(102, 165, 126, 105, 128, 58);
+    x.bezierCurveTo(96, 182, 122, 168, 122, 150);
+    x.lineTo(128, 58);
     x.lineTo(172, 58);
-    x.bezierCurveTo(174, 105, 198, 165, 204, 200);
+    x.lineTo(178, 150);
+    x.bezierCurveTo(178, 168, 204, 182, 204, 200);
     x.lineTo(204, 356);
     x.quadraticCurveTo(204, 368, 192, 368);
     x.lineTo(108, 368);
@@ -139,13 +142,19 @@
       glassG.addColorStop(1, "rgba(240,220,170,0.7)");
       x.fillStyle = glassG; x.fill();
       x.strokeStyle = "rgba(255,255,255,0.95)"; x.lineWidth = 2; x.stroke();
+      // La cerveza ADENTRO: con contorno propio y NIVEL visible
+      // (llena hasta y 84, arriba queda el vidrio vacío).
       x.save();
+      x.beginPath(); x.rect(0, 84, 300, 296); x.clip();
       x.translate(150, 210); x.scale(0.86, 0.94); x.translate(-150, -210);
       bottlePath(x);
       const liquidG = x.createRadialGradient(150, 300, 10, 150, 300, 130);
       liquidG.addColorStop(0, "#f7d774"); liquidG.addColorStop(0.7, "#e3a82e"); liquidG.addColorStop(1, "#c8861a");
       x.fillStyle = liquidG; x.fill();
+      x.strokeStyle = "rgba(120,70,0,0.5)"; x.lineWidth = 1.5; x.stroke();
       x.restore();
+      x.strokeStyle = "rgba(120,70,0,0.4)"; x.lineWidth = 1.5;
+      x.beginPath(); x.moveTo(131, 84); x.lineTo(169, 84); x.stroke();
     } else if (glass === "verde") {
       bottlePath(x);
       x.fillStyle = "#1e4d1a"; x.fill();

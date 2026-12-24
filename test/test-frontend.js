@@ -103,8 +103,8 @@ function fakeStripe() {
   check("caguama: la Corona Familiar es ámbar (940 ml), no clara", (() => { const app = fs.readFileSync("/home/hatch/workspace/caguama-compa/js/app.js", "utf8"); return app.includes('"corona":          { name: "Corona Familiar", glass: "ambar"') && app.includes('size: "940 ml"'); })());
   check("caguama: cuello largo con hombro gradual (bezier)", b2d.includes("bezierCurveTo") && b3d.includes("1.35") && b3d.includes("2.62"));
   check("caguama: al destapar, la corcholata desaparece (no flota)", b2d.includes("capGone") && b3d.includes("popT * 0.55"));
-  check("caguama: cuerpo RECTO después del hombro (no cono)", b2d.includes("lineTo(96, 200)") && b2d.includes("102, 165"));
-  check("caguama: el vidrio claro lleva la cerveza adentro (inset)", b2d.includes("scale(0.86, 0.94)"));
+  check("caguama: cuello LARGO Y RECTO, hombro corto, cuerpo recto", b2d.includes("122, 150") && b2d.includes("lineTo(96, 200)") && b3d.includes("[0.19, 1.97]"));
+  check("caguama: el vidrio claro tiene nivel de líquido visible", b2d.includes("rect(0, 84, 300, 296)") && b2d.includes("moveTo(131, 84)"));
   check("caguama: al destapar queda la boca abierta a la vista", b2d.includes("ellipse(150, 58") && b3d.includes("mouth.visible = true"));
   check("navidad: la nieve se desvanece a blanco, sin banda oscura", fs.readFileSync("/home/hatch/workspace/caguama-compa/css/style.css", "utf8").includes("rgba(255,255,255,0)"));
   check("pantallas: cada ruta empieza arriba (la botella no queda cortada)", fs.readFileSync("/home/hatch/workspace/caguama-compa/js/app.js", "utf8").includes("window.scrollTo(0, 0)"));

@@ -171,12 +171,11 @@ export async function createBottleScene(container, opts) {
   scene.add(bottle);
 
   // Perfil de la caguama (radio, altura), según las fotos de
-  // referencia: cuello LARGO (un tercio de la altura), hombro
-  // amplio y gradual, cuerpo recto.
+  // referencia: CUELLO LARGO Y RECTO, hombro gradual y cuerpo recto.
   const profile = [
-    [0.0, 0.0], [0.4, 0.0], [0.47, 0.05], [0.48, 0.14], [0.48, 1.35],
-    [0.45, 1.55], [0.36, 1.78], [0.25, 1.98], [0.19, 2.14], [0.19, 2.32],
-    [0.19, 2.62], [0.21, 2.64], [0.21, 2.7], [0.0, 2.7],
+    [0.0, 0.0], [0.4, 0.0], [0.47, 0.05], [0.48, 0.14], [0.48, 1.5],
+    [0.44, 1.64], [0.35, 1.78], [0.24, 1.88], [0.19, 1.97], [0.19, 2.62],
+    [0.21, 2.64], [0.21, 2.7], [0.0, 2.7],
   ].map((p) => new THREE.Vector2(p[0], p[1]));
   const glassMat = new THREE.MeshPhysicalMaterial({
     color: 0x5a2c08, transparent: true, opacity: 0.85,
@@ -188,19 +187,19 @@ export async function createBottleScene(container, opts) {
 
   // Líquido ámbar dentro (un poco más chico que el vidrio).
   const liquid = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.44, 0.44, 1.3, 32),
+    new THREE.CylinderGeometry(0.44, 0.44, 1.45, 32),
     new THREE.MeshStandardMaterial({ color: 0xd88f1a, roughness: 0.25, transparent: true, opacity: 0.92 })
   );
-  liquid.position.y = 0.7;
+  liquid.position.y = 0.75;
   bottle.add(liquid);
 
   // Etiqueta: cilindro parcial al frente del cuerpo, con la marca.
   const labelMat = new THREE.MeshStandardMaterial({ roughness: 0.6, metalness: 0 });
   const label = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.495, 0.495, 0.95, 32, 1, true, -1.15, 2.3),
+    new THREE.CylinderGeometry(0.495, 0.495, 1.1, 32, 1, true, -1.15, 2.3),
     labelMat
   );
-  label.position.y = 0.85;
+  label.position.y = 0.82;
   bottle.add(label);
 
   // Corcholata dorada.
@@ -222,7 +221,7 @@ export async function createBottleScene(container, opts) {
 
   // Moño en la base del cuello (color elegido por el usuario).
   const bow = makeBow(o.bowColor);
-  bow.group.position.set(0, 2.0, 0.21);
+  bow.group.position.set(0, 2.15, 0.21);
   bow.group.rotation.x = -0.15;
   bottle.add(bow.group);
 
