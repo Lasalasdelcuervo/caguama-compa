@@ -77,7 +77,13 @@ async function mountBottle(elId, brandId, bowColorId, pop) {
   let s = null;
   for (let i = 0; i < 10 && !window.Caguama3D; i++) await new Promise((r) => setTimeout(r, 50));
   if (window.Caguama3D) {
-    s = await window.Caguama3D.createBottleScene(el, opts);
+    try {
+      s = await window.Caguama3D.createBottleScene(el, opts);
+    } catch (e) {
+      // Si la 3D truena por lo que sea, la botella 2D siempre se ve.
+      el.innerHTML = "";
+      s = window.Caguama2D.create(el, opts);
+    }
   } else {
     s = window.Caguama2D.create(el, opts);
   }
@@ -101,7 +107,7 @@ function viewHome() {
       <div class="step"><b class="num">1</b><div><b>Elige la marca</b><p>Corona, Modelo, Victoria, Pacífico, Tecate, Indio, Dos Equis, Sol y más.</p></div></div>
       <div class="step"><b class="num">2</b><div><b>Elige el color del moño</b><p>Rojo, dorado, azul, verde, rosa… el moño va en el cuello de la botella.</p></div></div>
       <div class="step"><b class="num">3</b><div><b>Escríbele algo a tu compa</b><p>Tu mensaje va con la caguama. Sin mensaje no hay envío.</p></div></div>
-      <div class="step"><b class="num">4</b><div><b>Paga $25 y comparte el link</b><p>Pago seguro con Stripe. Tu compa abre el link y ve su caguama.</p></div></div>
+      <div class="step"><b class="num">4</b><div><b>Paga $25 y comparte el link</b><p>Pago seguro con Stripe. Tu compa abre el link, ve su caguama y cobra sus $20 con su CLABE.</p></div></div>
     </div>
     <p class="muted center">La caguama no se puede editar, cancelar ni reembolsar una vez pagada.</p>`;
   mountBottle("hero-bottle", "corona", "rojo", false);
@@ -302,7 +308,7 @@ async function viewExito() {
       <button class="cta" id="copy-link" type="button">Copiar link</button>
       <a class="cta wa" href="https://wa.me/?text=${encodeURIComponent(waText)}" target="_blank" rel="noopener">Enviar por WhatsApp</a>
     </div>
-    <div class="notice">Tu compa abre el link, ve su botella con el moño y tu mensaje, y ahí mismo reclama sus $${CLAIM_MXN}.</div>
+    <div class="notice">Tu compa abre el link, ve su botella con el moño y tu mensaje, y ahí mismo reclama sus $${CLAIM_MXN} con su CLABE.</div>
     <a class="cta secondary" href="#/crear">Enviar otra caguama · $${PRICE}</a>`;
   document.getElementById("copy-link").addEventListener("click", async () => {
     const btn = document.getElementById("copy-link");

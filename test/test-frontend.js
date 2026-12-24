@@ -4,6 +4,9 @@
    pago (se prepara el PaymentIntent de $25 y aparece el pago),
    reveal del compa (botella + mensaje + reclamar $20 con CLABE),
    y que en ninguna pantalla se hable de reparto o comisiones.
+   Además: si la 3D truena, el respaldo 2D debe dibujar la botella
+   (la 3D rota en vivo el 2026-12-24: faltaba `new THREE.Scene()`),
+   y el entorno navideño (nieve + luces) y la línea de cobro.
    Uso: node test/test-frontend.js (con el servidor local en 8126). */
 "use strict";
 const fs = require("fs");
@@ -73,6 +76,9 @@ function fakeStripe() {
       window.fetch = mockFetch();
       window.Stripe = fakeStripe();
       window.navigator.clipboard = { writeText: async () => {} };
+      // Simula la 3D rota (como pasó en vivo): si truena, el
+      // respaldo 2D debe dibujar la botella de todos modos.
+      window.Caguama3D = { createBottleScene: async () => { throw new Error("scene is not defined"); } };
     },
   });
   const { window } = dom;
@@ -86,6 +92,11 @@ function fakeStripe() {
   console.log("== home ==");
   check("home: hay escenario de botella", !!q("#hero-bottle"));
   check("home: el escenario tiene canvas (botella 2D sin WebGL)", await waitFor("#hero-bottle canvas", 5000));
+  check("home: si la 3D truena, el respaldo 2D dibuja la botella", !!q("#hero-bottle canvas"));
+  check("home: la 3D define su escena (new THREE.Scene)", fs.readFileSync("/home/hatch/workspace/caguama-compa/js/bottle3d.js", "utf8").includes("new THREE.Scene()"));
+  check("home: hay nieve navideña", !!q(".snow") && qa(".snow i").length >= 10, "copos: " + qa(".snow i").length);
+  check("home: hay guirnalda de luces", !!q(".lights"));
+  check("home: explica el cobro en pocas palabras", text().includes("cobra sus $20 con su CLABE"));
   check("home: título 'Regálale una caguama a tu compa'", text().includes("Regálale una caguama a tu compa"));
   check("home: precio $25 visible", text().includes("$25"));
   check("home: CTA 'Enviar una caguama · $25'", !!q('a[href="#/crear"]') && text().includes("Enviar una caguama"));
@@ -135,6 +146,7 @@ function fakeStripe() {
   check("tras pagar: llega a éxito con el link para compartir", text().includes("va en camino") && !!q("#share-url"), text().slice(0, 120));
   check("éxito: el link es del compa (#/c/ab1234)", q("#share-url") && q("#share-url").textContent.includes("#/c/ab1234"));
   check("éxito: botón de WhatsApp", !!q('a[href^="https://wa.me/"]'));
+  check("éxito: explica que reclama con su CLABE", text().includes("reclama sus $20 con su CLABE"));
   check("éxito: sin reparto ni comisiones", !/comisi|95%|reparto/i.test(text()));
 
   console.log("== reveal del compa ==");

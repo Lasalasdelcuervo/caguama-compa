@@ -85,6 +85,7 @@ export async function createBottleScene(container, opts) {
   } catch (e) {
     return window.Caguama2D.create(container, opts);
   }
+  const scene = new THREE.Scene();
   scene.background = null;
   const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
   camera.position.set(0, 1.9, 6.4);
