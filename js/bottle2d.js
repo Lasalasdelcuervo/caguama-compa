@@ -243,6 +243,9 @@
     x.beginPath(); x.moveTo(150, 112); x.lineTo(184, 94); x.lineTo(184, 130); x.closePath(); x.fill();
     x.beginPath(); x.arc(150, 112, 9, 0, 7); x.fill();
     x.fillRect(142, 118, 5, 22); x.fillRect(153, 118, 5, 22);
+    // Montículo de nieve al pie (dibujado en el lienzo, no con CSS).
+    x.fillStyle = "#fff";
+    x.beginPath(); x.ellipse(150, 376, 100, 12, 0, 0, Math.PI * 2); x.fill();
   }
 
   function create(container, opts) {

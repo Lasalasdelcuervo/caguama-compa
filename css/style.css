@@ -76,19 +76,9 @@ p { margin: 8px 0; }
 }
 .bottle-stage {
   width: 100%; height: 380px; border-radius: 20px;
+  background-color: #ffe9b0;
   background: radial-gradient(ellipse at 50% 30%, #fffdf2 0%, #ffeec2 55%, #f7d98a 100%);
-  border: 2px solid #f2d492; overflow: hidden; position: relative;
-}
-/* Montículos de nieve al pie del escenario, a los lados y un poco
-   al centro, sin tapar la etiqueta de la botella. El degradado se
-   desvanece a blanco transparente (no a negro) para que no se vea
-   una banda oscura. */
-.bottle-stage::after {
-  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 30px; pointer-events: none;
-  background:
-    radial-gradient(ellipse 80px 24px at 12% 100%, #fff 60%, rgba(255,255,255,0) 100%),
-    radial-gradient(ellipse 80px 24px at 88% 100%, #fff 60%, rgba(255,255,255,0) 100%),
-    radial-gradient(ellipse 56px 12px at 50% 100%, #fff 60%, rgba(255,255,255,0) 100%);
+  border: 2px solid #f2d492; position: relative;
 }
 .bottle-stage canvas { width: 100% !important; height: 100% !important; display: block; }
 .bottle-stage.small { height: 300px; }

@@ -106,7 +106,8 @@ function fakeStripe() {
   check("caguama: cuello LARGO Y RECTO, hombro corto, cuerpo recto", b2d.includes("122, 150") && b2d.includes("lineTo(96, 200)") && b3d.includes("[0.19, 1.97]"));
   check("caguama: el vidrio claro tiene nivel de líquido visible", b2d.includes("rect(0, 84, 300, 296)") && b2d.includes("moveTo(131, 84)"));
   check("caguama: al destapar queda la boca abierta a la vista", b2d.includes("ellipse(150, 58") && b3d.includes("mouth.visible = true"));
-  check("navidad: la nieve se desvanece a blanco, sin banda oscura", fs.readFileSync("/home/hatch/workspace/caguama-compa/css/style.css", "utf8").includes("rgba(255,255,255,0)"));
+  check("escenario: sin pseudo-elemento que tape la base, fondo sólido", (() => { const css = fs.readFileSync("/home/hatch/workspace/caguama-compa/css/style.css", "utf8"); return !css.includes(".bottle-stage::after") && css.includes("background-color: #ffe9b0"); })());
+  check("navidad: el montículo de nieve va dibujado en el lienzo", b2d.includes("ellipse(150, 376"));
   check("pantallas: cada ruta empieza arriba (la botella no queda cortada)", fs.readFileSync("/home/hatch/workspace/caguama-compa/js/app.js", "utf8").includes("window.scrollTo(0, 0)"));
   check("caguama: el vidrio claro no es azul/verde", !b2d.includes("#cfd8c8") && !b3d.includes("0xdfe8d8"));
   check("caguama: el nombre no se recorta (ajuste por medida)", !b2d.includes("slice(0, 14)") && b2d.includes("measureText"));
