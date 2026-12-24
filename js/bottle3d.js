@@ -27,10 +27,58 @@ async function loadThree() {
 }
 
 const GLASS = {
-  clara: { color: 0xdfe8d8, opacity: 0.45 },
-  ambar: { color: 0x7a3c10, opacity: 0.82 },
-  verde: { color: 0x1e4d1a, opacity: 0.82 },
+  clara: { color: 0xe9e2c8, opacity: 0.35 }, // claro pajizo, nunca azul
+  ambar: { color: 0x7a3c10, opacity: 0.85 },
+  verde: { color: 0x1e4d1a, opacity: 0.85 },
 };
+
+/* Motivo propio por marca (formas simples, no el logotipo oficial). */
+function drawMotif3D(x, motif, cx, cy, s, color) {
+  x.save();
+  x.fillStyle = color; x.strokeStyle = color; x.lineWidth = 6;
+  if (motif === "crown") {
+    x.beginPath();
+    x.moveTo(cx - s, cy + s * 0.6); x.lineTo(cx - s, cy - s * 0.2);
+    x.lineTo(cx - s * 0.5, cy + s * 0.2); x.lineTo(cx, cy - s * 0.7);
+    x.lineTo(cx + s * 0.5, cy + s * 0.2); x.lineTo(cx + s, cy - s * 0.2);
+    x.lineTo(cx + s, cy + s * 0.6); x.closePath(); x.fill();
+    x.fillRect(cx - s, cy + s * 0.6, s * 2, s * 0.25);
+  } else if (motif === "star") {
+    x.beginPath();
+    for (let i = 0; i < 5; i++) {
+      const a = -Math.PI / 2 + (i * 4 * Math.PI) / 5;
+      const px = cx + Math.cos(a) * s, py = cy + Math.sin(a) * s;
+      if (i === 0) x.moveTo(px, py); else x.lineTo(px, py);
+    }
+    x.closePath(); x.fill();
+  } else if (motif === "sun") {
+    x.beginPath(); x.arc(cx, cy, s * 0.55, 0, 7); x.fill();
+    for (let i = 0; i < 8; i++) {
+      const a = (i * Math.PI) / 4;
+      x.beginPath();
+      x.moveTo(cx + Math.cos(a) * s * 0.75, cy + Math.sin(a) * s * 0.75);
+      x.lineTo(cx + Math.cos(a) * s * 1.15, cy + Math.sin(a) * s * 1.15);
+      x.stroke();
+    }
+  } else if (motif === "anchor") {
+    x.beginPath(); x.arc(cx, cy - s * 0.55, s * 0.28, 0, 7); x.stroke();
+    x.beginPath(); x.moveTo(cx, cy - s * 0.3); x.lineTo(cx, cy + s * 0.7); x.stroke();
+    x.beginPath(); x.moveTo(cx - s * 0.55, cy - s * 0.05); x.lineTo(cx + s * 0.55, cy - s * 0.05); x.stroke();
+    x.beginPath(); x.moveTo(cx - s * 0.7, cy + s * 0.15); x.quadraticCurveTo(cx - s * 0.7, cy + s * 0.8, cx, cy + s * 0.7);
+    x.quadraticCurveTo(cx + s * 0.7, cy + s * 0.8, cx + s * 0.7, cy + s * 0.15); x.stroke();
+  } else if (motif === "diamond") {
+    x.beginPath();
+    x.moveTo(cx, cy - s); x.lineTo(cx + s * 0.7, cy); x.lineTo(cx, cy + s); x.lineTo(cx - s * 0.7, cy);
+    x.closePath(); x.stroke();
+    x.beginPath(); x.arc(cx, cy, s * 0.25, 0, 7); x.fill();
+  } else {
+    x.beginPath(); x.arc(cx, cy, s * 0.85, 0, 7); x.stroke();
+    x.textAlign = "center"; x.textBaseline = "middle";
+    x.font = "900 " + Math.round(s * 0.95) + "px Georgia, serif";
+    x.fillText(motif === "cb" ? "CB" : motif.toUpperCase(), cx, cy + 2);
+  }
+  x.restore();
+}
 
 function labelTexture(brand) {
   const c = document.createElement("canvas");
@@ -39,17 +87,18 @@ function labelTexture(brand) {
   x.fillStyle = brand.labelBg; x.fillRect(0, 0, 512, 320);
   x.fillStyle = brand.accent; x.fillRect(0, 0, 512, 26); x.fillRect(0, 294, 512, 26);
   x.fillStyle = brand.labelText;
+  drawMotif3D(x, brand.motif || "star", 256, 66, 26, brand.labelText);
   x.textAlign = "center"; x.textBaseline = "middle";
   x.font = "900 64px Georgia, serif";
   const name = brand.name.toUpperCase();
   // Ajusta el tamaño si el nombre es largo (Dos Equis Ámbar).
   let size = 64;
   while (x.measureText(name).width > 460 && size > 34) { size -= 4; x.font = "900 " + size + "px Georgia, serif"; }
-  x.fillText(name, 256, 140);
+  x.fillText(name, 256, 150);
   x.font = "700 30px Georgia, serif";
-  x.fillText("C A G U A M A", 256, 210);
+  x.fillText("CAGUAMA · 1 LITRO", 256, 212);
   x.font = "400 22px Georgia, serif";
-  x.fillText("355 ml · Para mi compa", 256, 255);
+  x.fillText(brand.sub || "CERVEZA", 256, 256);
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 4;
@@ -88,8 +137,8 @@ export async function createBottleScene(container, opts) {
   const scene = new THREE.Scene();
   scene.background = null;
   const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
-  camera.position.set(0, 1.9, 6.4);
-  camera.lookAt(0, 1.55, 0);
+  camera.position.set(0, 1.85, 6.4);
+  camera.lookAt(0, 1.45, 0);
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   container.appendChild(renderer.domElement);
@@ -103,14 +152,15 @@ export async function createBottleScene(container, opts) {
   const bottle = new THREE.Group();
   scene.add(bottle);
 
-  // Perfil de la botella (radio, altura).
+  // Perfil de la caguama 1L (radio, altura): cuerpo ancho, hombro
+  // redondo, cuello corto.
   const profile = [
-    [0.0, 0.0], [0.5, 0.0], [0.6, 0.06], [0.63, 0.16], [0.63, 1.75],
-    [0.6, 1.95], [0.5, 2.15], [0.34, 2.35], [0.25, 2.5], [0.235, 2.72],
-    [0.235, 2.88], [0.27, 2.9], [0.27, 2.96], [0.0, 2.96],
+    [0.0, 0.0], [0.55, 0.0], [0.66, 0.05], [0.69, 0.14], [0.69, 1.8],
+    [0.66, 1.98], [0.55, 2.16], [0.36, 2.32], [0.27, 2.44], [0.25, 2.62],
+    [0.25, 2.74], [0.28, 2.76], [0.28, 2.82], [0.0, 2.82],
   ].map((p) => new THREE.Vector2(p[0], p[1]));
   const glassMat = new THREE.MeshPhysicalMaterial({
-    color: 0x7a3c10, transparent: true, opacity: 0.82,
+    color: 0x7a3c10, transparent: true, opacity: 0.85,
     roughness: 0.08, metalness: 0, clearcoat: 0.8, clearcoatRoughness: 0.15,
     side: THREE.DoubleSide,
   });
@@ -119,7 +169,7 @@ export async function createBottleScene(container, opts) {
 
   // Líquido ámbar dentro (un poco más chico que el vidrio).
   const liquid = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.58, 0.58, 1.7, 32),
+    new THREE.CylinderGeometry(0.64, 0.64, 1.75, 32),
     new THREE.MeshStandardMaterial({ color: 0xd88f1a, roughness: 0.25, transparent: true, opacity: 0.92 })
   );
   liquid.position.y = 0.95;
@@ -128,7 +178,7 @@ export async function createBottleScene(container, opts) {
   // Etiqueta: cilindro parcial al frente del cuerpo, con la marca.
   const labelMat = new THREE.MeshStandardMaterial({ roughness: 0.6, metalness: 0 });
   const label = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.645, 0.645, 0.95, 32, 1, true, -1.15, 2.3),
+    new THREE.CylinderGeometry(0.705, 0.705, 0.95, 32, 1, true, -1.15, 2.3),
     labelMat
   );
   label.position.y = 1.05;
@@ -138,13 +188,13 @@ export async function createBottleScene(container, opts) {
   const capMat = new THREE.MeshStandardMaterial({ color: 0xd4a017, roughness: 0.3, metalness: 0.7 });
   const cap = new THREE.Group();
   const capTop = new THREE.Mesh(new THREE.CylinderGeometry(0.29, 0.29, 0.2, 24), capMat);
-  capTop.position.y = 2.98;
+  capTop.position.y = 2.84;
   cap.add(capTop);
   bottle.add(cap);
 
   // Moño en el cuello (color elegido por el usuario).
   const bow = makeBow(o.bowColor);
-  bow.group.position.set(0, 2.62, 0.26);
+  bow.group.position.set(0, 2.5, 0.28);
   bow.group.rotation.x = -0.15;
   bottle.add(bow.group);
 

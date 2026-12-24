@@ -79,6 +79,9 @@ function fakeStripe() {
       // Simula la 3D rota (como pasó en vivo): si truena, el
       // respaldo 2D debe dibujar la botella de todos modos.
       window.Caguama3D = { createBottleScene: async () => { throw new Error("scene is not defined"); } };
+      // Para la descarga del PNG en jsdom (sin canvas real).
+      window.HTMLCanvasElement.prototype.toBlob = function (cb) { cb(new window.Blob(["png"], { type: "image/png" })); };
+      window.URL.createObjectURL = () => "blob:fake-png";
     },
   });
   const { window } = dom;
@@ -94,6 +97,13 @@ function fakeStripe() {
   check("home: el escenario tiene canvas (botella 2D sin WebGL)", await waitFor("#hero-bottle canvas", 5000));
   check("home: si la 3D truena, el respaldo 2D dibuja la botella", !!q("#hero-bottle canvas"));
   check("home: la 3D define su escena (new THREE.Scene)", fs.readFileSync("/home/hatch/workspace/caguama-compa/js/bottle3d.js", "utf8").includes("new THREE.Scene()"));
+  const b2d = fs.readFileSync("/home/hatch/workspace/caguama-compa/js/bottle2d.js", "utf8");
+  const b3d = fs.readFileSync("/home/hatch/workspace/caguama-compa/js/bottle3d.js", "utf8");
+  check("caguama: la etiqueta dice 1 LITRO, no 355 ml", b2d.includes("1 LITRO") && !b2d.includes("355 ml") && b3d.includes("1 LITRO") && !b3d.includes("355 ml"));
+  check("caguama: el vidrio claro no es azul/verde", !b2d.includes("#cfd8c8") && !b3d.includes("0xdfe8d8"));
+  check("caguama: el nombre no se recorta (ajuste por medida)", !b2d.includes("slice(0, 14)") && b2d.includes("measureText"));
+  check("caguama: existe el PNG para Instagram (renderPNG)", b2d.includes("renderPNG") && typeof window.Caguama2D.renderPNG === "function");
+  check("caguama: el PNG es cuadrado 1080x1080", (() => { const c = window.Caguama2D.renderPNG({ brand: { name: "Modelo Especial", glass: "ambar", labelBg: "#f7ead0", labelText: "#7a5a12", accent: "#c8a24a", motif: "star" }, bowColor: "#d4a017" }, { from: "Luis", to: "Ana" }); return c.width === 1080 && c.height === 1080; })());
   check("home: hay nieve navideña", !!q(".snow") && qa(".snow i").length >= 10, "copos: " + qa(".snow i").length);
   check("home: hay guirnalda de luces", !!q(".lights"));
   check("home: explica el cobro en pocas palabras", text().includes("cobra sus $20 con su CLABE"));
@@ -146,6 +156,10 @@ function fakeStripe() {
   check("tras pagar: llega a éxito con el link para compartir", text().includes("va en camino") && !!q("#share-url"), text().slice(0, 120));
   check("éxito: el link es del compa (#/c/ab1234)", q("#share-url") && q("#share-url").textContent.includes("#/c/ab1234"));
   check("éxito: botón de WhatsApp", !!q('a[href^="https://wa.me/"]'));
+  check("éxito: botón de PNG para Instagram", !!q("#png-btn"));
+  q("#png-btn").click();
+  await sleep(200);
+  check("éxito: el PNG se descarga (caguama-para-ana.png)", q("#png-btn").textContent.includes("descargado"));
   check("éxito: explica que reclama con su CLABE", text().includes("reclama sus $20 con su CLABE"));
   check("éxito: sin reparto ni comisiones", !/comisi|95%|reparto/i.test(text()));
 
@@ -159,6 +173,10 @@ function fakeStripe() {
   check("reveal: hay botella animada", await waitFor("#gift-bottle canvas", 5000));
   check("reveal: reclamar tus $20", text().includes("Reclama tus $20"));
   check("reveal: pide nombre y CLABE", !!q("#claim-name") && !!q("#claim-clabe"));
+  check("reveal: botón de PNG para Instagram", !!q("#png-btn"));
+  q("#png-btn").click();
+  await sleep(200);
+  check("reveal: el PNG se descarga (de frente y con su moño)", q("#png-btn").textContent.includes("descargado"));
   check("reveal: sin reparto ni comisiones", !/comisi|95%|reparto/i.test(text()));
 
   q("#claim-name").value = "Ana";
@@ -180,7 +198,9 @@ function fakeStripe() {
   console.log("== sin errores JS ==");
   // jsdom sin el paquete canvas avisa "Not implemented: getContext()" —
   // ruido del entorno, no un error de la app (la botella 2D lo tolera).
-  const realErrors = jsErrors.filter((e) => !/Not implemented: HTMLCanvasElement's getContext/.test(e));
+  // El clic de descarga del PNG también avisa "navigation to another
+  // Document" en jsdom; en el navegador real descarga el archivo.
+  const realErrors = jsErrors.filter((e) => !/Not implemented: HTMLCanvasElement's getContext|Not implemented: navigation to another Document/.test(e));
   check("sin errores JS en la consola", realErrors.length === 0, realErrors.slice(0, 3).join(" | "));
 
   console.log("\nResultado: " + passed + " ok, " + failed + " fallos");

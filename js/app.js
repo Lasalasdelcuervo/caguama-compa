@@ -20,16 +20,16 @@ const PRICE = 25;
 const CLAIM_MXN = 20;
 
 const BRANDS = {
-  "corona":          { name: "Corona Extra",    glass: "clara", labelBg: "#f4f1e6", labelText: "#003da5", accent: "#d4a017" },
-  "modelo":          { name: "Modelo Especial", glass: "ambar", labelBg: "#f7ead0", labelText: "#7a5a12", accent: "#c8a24a" },
-  "victoria":        { name: "Victoria",        glass: "ambar", labelBg: "#fbeed3", labelText: "#a6192e", accent: "#d4a017" },
-  "pacifico":        { name: "Pacífico",        glass: "clara", labelBg: "#fff3bf", labelText: "#0b4f8a", accent: "#f2b705" },
-  "tecate":          { name: "Tecate",          glass: "ambar", labelBg: "#fdeceb", labelText: "#d22630", accent: "#7a1010" },
-  "indio":           { name: "Indio",           glass: "ambar", labelBg: "#eef3e6", labelText: "#1d4d2b", accent: "#c8a24a" },
-  "dos-equis":       { name: "Dos Equis Lager", glass: "verde", labelBg: "#fdf6ec", labelText: "#c8102e", accent: "#1d4d2b" },
-  "dos-equis-ambar": { name: "Dos Equis Ámbar", glass: "ambar", labelBg: "#f7ead0", labelText: "#8a5a00", accent: "#c8102e" },
-  "sol":             { name: "Sol",             glass: "clara", labelBg: "#fff7cc", labelText: "#c8102e", accent: "#f6c343" },
-  "carta-blanca":    { name: "Carta Blanca",    glass: "ambar", labelBg: "#eef2f8", labelText: "#1f4e79", accent: "#c8102e" },
+  "corona":          { name: "Corona Extra",    glass: "clara", labelBg: "#f4f1e6", labelText: "#003da5", accent: "#d4a017", motif: "crown",   sub: "LA CERVEZA MÁS FINA" },
+  "modelo":          { name: "Modelo Especial", glass: "ambar", labelBg: "#f7ead0", labelText: "#7a5a12", accent: "#c8a24a", motif: "star",    sub: "CERVEZA ESPECIAL" },
+  "victoria":        { name: "Victoria",        glass: "ambar", labelBg: "#fbeed3", labelText: "#a6192e", accent: "#d4a017", motif: "v",       sub: "DESDE 1865" },
+  "pacifico":        { name: "Pacífico",        glass: "clara", labelBg: "#fff3bf", labelText: "#0b4f8a", accent: "#f2b705", motif: "anchor",  sub: "CERVEZA DEL PACÍFICO" },
+  "tecate":          { name: "Tecate",          glass: "ambar", labelBg: "#fdeceb", labelText: "#d22630", accent: "#7a1010", motif: "t",       sub: "CERVEZA ORIGINAL" },
+  "indio":           { name: "Indio",           glass: "ambar", labelBg: "#eef3e6", labelText: "#1d4d2b", accent: "#c8a24a", motif: "diamond", sub: "CERVEZA" },
+  "dos-equis":       { name: "Dos Equis Lager", glass: "verde", labelBg: "#fdf6ec", labelText: "#c8102e", accent: "#1d4d2b", motif: "xx",      sub: "CERVEZA LAGER" },
+  "dos-equis-ambar": { name: "Dos Equis Ámbar", glass: "ambar", labelBg: "#f7ead0", labelText: "#8a5a00", accent: "#c8102e", motif: "xx",      sub: "CERVEZA ÁMBAR" },
+  "sol":             { name: "Sol",             glass: "clara", labelBg: "#fff7cc", labelText: "#c8102e", accent: "#f6c343", motif: "sun",     sub: "CERVEZA" },
+  "carta-blanca":    { name: "Carta Blanca",    glass: "ambar", labelBg: "#eef2f8", labelText: "#1f4e79", accent: "#c8102e", motif: "cb",      sub: "CERVEZA" },
 };
 
 const BOW_COLORS = {
@@ -93,6 +93,32 @@ async function mountBottle(elId, brandId, bowColorId, pop) {
 }
 function api(path, opts) {
   return fetch(path, Object.assign({ headers: { "Content-Type": "application/json" } }, opts || {}));
+}
+
+/* PNG para Instagram: la caguama tal como se diseñó, de frente y
+   con su moño (la dibuja el respaldo 2D, siempre de frente).
+   Descarga caguama-para-<compa>.png en 1080x1080. */
+function downloadPNG(brandId, bowColorId, senderName, friendName, btn) {
+  try {
+    const canvas = window.Caguama2D.renderPNG(
+      { brand: BRANDS[brandId] || BRANDS.corona, bowColor: BOW_COLORS[bowColorId] || BOW_COLORS.rojo },
+      { from: senderName || "", to: friendName || "" }
+    );
+    const slug = (friendName || "mi-compa").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "mi-compa";
+    const save = (url) => {
+      const a = document.createElement("a");
+      a.href = url; a.download = "caguama-para-" + slug + ".png";
+      document.body.appendChild(a); a.click(); a.remove();
+      if (btn) { btn.textContent = "¡PNG descargado!"; setTimeout(() => { btn.textContent = "Descargar PNG para Instagram"; }, 2500); }
+    };
+    if (canvas.toBlob) {
+      canvas.toBlob((b) => { if (b) save(URL.createObjectURL(b)); else if (btn) btn.textContent = "No se pudo descargar, inténtalo de nuevo"; });
+    } else {
+      save(canvas.toDataURL("image/png"));
+    }
+  } catch (e) {
+    if (btn) btn.textContent = "No se pudo descargar, inténtalo de nuevo";
+  }
 }
 
 function viewHome() {
@@ -308,6 +334,7 @@ async function viewExito() {
       <button class="cta" id="copy-link" type="button">Copiar link</button>
       <a class="cta wa" href="https://wa.me/?text=${encodeURIComponent(waText)}" target="_blank" rel="noopener">Enviar por WhatsApp</a>
     </div>
+    <button class="cta secondary" id="png-btn" type="button">Descargar PNG para Instagram</button>
     <div class="notice">Tu compa abre el link, ve su botella con el moño y tu mensaje, y ahí mismo reclama sus $${CLAIM_MXN} con su CLABE.</div>
     <a class="cta secondary" href="#/crear">Enviar otra caguama · $${PRICE}</a>`;
   document.getElementById("copy-link").addEventListener("click", async () => {
@@ -321,6 +348,7 @@ async function viewExito() {
     }
     setTimeout(() => { btn.textContent = "Copiar link"; }, 2500);
   });
+  document.getElementById("png-btn").addEventListener("click", (e) => downloadPNG(state.brand, state.bowColor, state.senderName, data.friendName, e.currentTarget));
 }
 
 async function viewReveal(code) {
@@ -343,6 +371,7 @@ async function viewReveal(code) {
     <h1 class="center">¡${esc(data.friendName)}! 🍺</h1>
     <p class="lead center"><b>${esc(data.senderName)}</b> te mandó una caguama <b>${esc(brand.name)}</b>.</p>
     <div class="msg-card">“${esc(data.message)}”<span class="from">— ${esc(data.senderName)}</span></div>
+    <button class="cta secondary" id="png-btn" type="button">Descargar PNG para Instagram</button>
     ${claimed ? `<div class="notice">Esta caguama ya fue reclamada. ¡Salud! 🍻</div>`
       : `<h2>Reclama tus $${CLAIM_MXN}</h2>
     <p>Deja tu nombre y tu CLABE para que te depositemos tus $${CLAIM_MXN}. Solo se usa para tu depósito.</p>
@@ -354,6 +383,7 @@ async function viewReveal(code) {
     <div id="claim-msg"></div>`}
     <a class="cta secondary" href="#/crear">Mándale una caguama a tu compa · $${PRICE}</a>`;
   mountBottle("gift-bottle", data.brand, data.bowColor, true);
+  document.getElementById("png-btn").addEventListener("click", (e) => downloadPNG(data.brand, data.bowColor, data.senderName, data.friendName, e.currentTarget));
   if (!claimed) {
     document.getElementById("claim-btn").addEventListener("click", async () => {
       const name = document.getElementById("claim-name").value.trim();
