@@ -11,3 +11,5 @@ botella animada y reclama sus $20 con su CLABE.
 
 Detalle del build: `BUILD-CAGUAMA.md`. Tests: `node test/test-api.js` y
 `node test/test-frontend.js` (servidor local en 8126 + jsdom).
+
+<!-- Despliegue LIVE 2026-12-24: claves de Stripe en vivo activas en Vercel. -->
