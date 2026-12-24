@@ -28,7 +28,7 @@ async function loadThree() {
 
 const GLASS = {
   clara: { color: 0xe9e2c8, opacity: 0.3 }, // claro: se ve la cerveza dorada
-  ambar: { color: 0x6e3410, opacity: 0.75 }, // marrón: brilla la cerveza
+  ambar: { color: 0x5a2c08, opacity: 0.85 }, // marrón oscuro, apenas brilla
   verde: { color: 0x1e4d1a, opacity: 0.85 },
 };
 
@@ -179,7 +179,7 @@ export async function createBottleScene(container, opts) {
     [0.19, 2.62], [0.21, 2.64], [0.21, 2.7], [0.0, 2.7],
   ].map((p) => new THREE.Vector2(p[0], p[1]));
   const glassMat = new THREE.MeshPhysicalMaterial({
-    color: 0x6e3410, transparent: true, opacity: 0.75,
+    color: 0x5a2c08, transparent: true, opacity: 0.85,
     roughness: 0.08, metalness: 0, clearcoat: 0.8, clearcoatRoughness: 0.15,
     side: THREE.DoubleSide,
   });
