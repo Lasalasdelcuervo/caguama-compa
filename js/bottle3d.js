@@ -27,7 +27,7 @@ async function loadThree() {
 }
 
 const GLASS = {
-  clara: { color: 0xe9e2c8, opacity: 0.35 }, // claro: se ve la cerveza dorada
+  clara: { color: 0xe9e2c8, opacity: 0.3 }, // claro: se ve la cerveza dorada
   ambar: { color: 0x6e3410, opacity: 0.75 }, // marrón: brilla la cerveza
   verde: { color: 0x1e4d1a, opacity: 0.85 },
 };
@@ -89,16 +89,34 @@ function labelTexture(brand) {
   x.fillStyle = brand.labelText;
   drawMotif3D(x, brand.motif || "star", 256, 66, 26, brand.labelText);
   x.textAlign = "center"; x.textBaseline = "middle";
-  x.font = "900 64px Georgia, serif";
   const name = brand.name.toUpperCase();
-  // Ajusta el tamaño si el nombre es largo (Dos Equis Ámbar).
-  let size = 64;
-  while (x.measureText(name).width > 460 && size > 34) { size -= 4; x.font = "900 " + size + "px Georgia, serif"; }
-  x.fillText(name, 256, 150);
-  x.font = "700 30px Georgia, serif";
-  x.fillText("CAGUAMA · " + (brand.size || "1 LITRO"), 256, 212);
-  x.font = "400 22px Georgia, serif";
-  x.fillText(brand.sub || "CERVEZA", 256, 256);
+  // Nombre en una o dos líneas, como la etiqueta real, sin recortar.
+  let lines = [name];
+  x.font = "900 40px Georgia, serif";
+  if (name.indexOf(" ") > 0 && x.measureText(name).width > 460) {
+    const words = name.split(" ");
+    lines = [words.slice(0, -1).join(" "), words[words.length - 1]];
+  }
+  if (lines.length === 2) {
+    let s1 = 56; x.font = "900 56px Georgia, serif";
+    while (x.measureText(lines[0]).width > 460 && s1 > 34) { s1 -= 4; x.font = "900 " + s1 + "px Georgia, serif"; }
+    x.fillText(lines[0], 256, 128);
+    let s2 = 56; x.font = "900 56px Georgia, serif";
+    while (x.measureText(lines[1]).width > 460 && s2 > 34) { s2 -= 4; x.font = "900 " + s2 + "px Georgia, serif"; }
+    x.fillText(lines[1], 256, 182);
+    x.font = "700 30px Georgia, serif";
+    x.fillText("CAGUAMA · " + (brand.size || "1 LITRO"), 256, 226);
+    x.font = "400 22px Georgia, serif";
+    x.fillText(brand.sub || "CERVEZA", 256, 262);
+  } else {
+    let size = 64; x.font = "900 64px Georgia, serif";
+    while (x.measureText(name).width > 460 && size > 34) { size -= 4; x.font = "900 " + size + "px Georgia, serif"; }
+    x.fillText(name, 256, 150);
+    x.font = "700 30px Georgia, serif";
+    x.fillText("CAGUAMA · " + (brand.size || "1 LITRO"), 256, 212);
+    x.font = "400 22px Georgia, serif";
+    x.fillText(brand.sub || "CERVEZA", 256, 256);
+  }
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 4;

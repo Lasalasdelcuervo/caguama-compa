@@ -1,14 +1,18 @@
 /* Caguama pa' mi compa — botella 2D (script clásico, siempre carga).
    Dibuja una CAGUAMA mexicana real, según las fotos de referencia
    (Corona Familiar 940 ml y Modelo Especial 1 L): cuello LARGO
-   (un tercio de la altura), hombro amplio y gradual, cuerpo recto,
-   corcholata dorada con estrías, banda en el cuello y moño.
+   (un tercio de la altura) que se ENSANCHA poco a poco hacia el
+   hombro, hombro amplio y gradual (sin esquina), cuerpo recto,
+   corcholata dorada con estrías, banda en el cuello y moño EN EL
+   CUELLO (no tapando el hombro).
    Vidrio ámbar-marrón (Corona Familiar, Victoria, Tecate, Indio,
    Dos Equis Ámbar), claro con la cerveza dorada a la vista
    (Modelo, Pacífico, Sol, Carta Blanca) o verde (Dos Equis Lager).
    Etiqueta propia por marca (colores y motivo de cada cerveza,
-   NUNCA el logotipo oficial): nombre, "CAGUAMA" y el contenido
-   ("940 ml" la Corona Familiar, "1 LITRO" las demás).
+   NUNCA el logotipo oficial): nombre en una o dos líneas como la
+   etiqueta real ("CORONA / FAMILIAR", "MODELO / ESPECIAL"),
+   "CAGUAMA" y el contenido ("940 ml" la Corona Familiar,
+   "1 LITRO" las demás).
    Es el respaldo cuando no hay WebGL o el módulo 3D no cargó
    (también en las pruebas con jsdom), y es la que se usa para el
    PNG de Instagram (siempre de frente).
@@ -78,22 +82,44 @@
     x.restore();
   }
 
-  /* Silueta de caguama: cuello largo, hombro gradual, cuerpo recto.
+  /* Silueta de caguama: el cuello se ensancha poco a poco y el
+     hombro baja en una pendiente larga y suave hasta el cuerpo.
      Coordenadas en el espacio 300x380. */
   function bottlePath(x) {
     x.beginPath();
-    x.moveTo(96, 350);
-    x.lineTo(96, 232);
-    x.bezierCurveTo(96, 198, 110, 178, 127, 168);
-    x.lineTo(127, 64);
-    x.lineTo(173, 64);
-    x.lineTo(173, 168);
-    x.bezierCurveTo(190, 178, 204, 198, 204, 232);
-    x.lineTo(204, 350);
-    x.quadraticCurveTo(204, 362, 192, 362);
-    x.lineTo(108, 362);
-    x.quadraticCurveTo(96, 362, 96, 350);
+    x.moveTo(96, 356);
+    x.lineTo(96, 258);
+    x.bezierCurveTo(96, 232, 108, 208, 121, 190);
+    x.lineTo(128, 58);
+    x.lineTo(172, 58);
+    x.lineTo(179, 190);
+    x.bezierCurveTo(192, 208, 204, 232, 204, 258);
+    x.lineTo(204, 356);
+    x.quadraticCurveTo(204, 368, 192, 368);
+    x.lineTo(108, 368);
+    x.quadraticCurveTo(96, 368, 96, 356);
     x.closePath();
+  }
+
+  /* Nombre en una o dos líneas (como la etiqueta real) sin recortar.
+     Devuelve la y de la última línea. */
+  function drawName(x, name, cx, yTop, maxW) {
+    const upper = name.toUpperCase();
+    x.textAlign = "center"; x.textBaseline = "alphabetic";
+    x.font = "900 11px Georgia, serif";
+    if (upper.indexOf(" ") > 0 && x.measureText(upper).width > maxW) {
+      const words = upper.split(" ");
+      const line1 = words.slice(0, -1).join(" ");
+      const line2 = words[words.length - 1];
+      fitFont(x, line1, maxW, 15, 9, "900", "Georgia, serif");
+      x.fillText(line1, cx, yTop + 14);
+      fitFont(x, line2, maxW, 15, 9, "900", "Georgia, serif");
+      x.fillText(line2, cx, yTop + 32);
+      return yTop + 32;
+    }
+    fitFont(x, upper, maxW, 15, 9, "900", "Georgia, serif");
+    x.fillText(upper, cx, yTop + 16);
+    return yTop + 16;
   }
 
   /* Dibuja la caguama en el espacio 300x380 sobre el ctx dado.
@@ -103,80 +129,87 @@
     if (!x) return; // jsdom sin canvas: no hay contexto 2D, no se dibuja.
     x.clearRect(0, 0, 300, 380);
     const glass = (brand && brand.glass) || "ambar";
-    // Vidrio + cerveza: ámbar-marrón con brillo cálido, claro con la
-    // cerveza dorada a la vista, verde oscuro.
+    // Vidrio + cerveza. El vidrio claro lleva brillo de cristal y
+    // borde pálido para que se lea la cerveza dorada ADENTRO, no
+    // una botella maciza dorada.
     bottlePath(x);
     if (glass === "clara") {
-      const g = x.createLinearGradient(0, 60, 0, 362);
+      const g = x.createLinearGradient(0, 58, 0, 368);
       g.addColorStop(0, "#f2cd62"); g.addColorStop(0.6, "#e3a82e"); g.addColorStop(1, "#c8861a");
       x.fillStyle = g; x.fill();
-      x.strokeStyle = "rgba(255,250,230,0.75)"; x.lineWidth = 2; x.stroke();
+      x.fillStyle = "rgba(255,250,230,0.28)"; x.fill();
+      x.strokeStyle = "rgba(255,250,230,0.9)"; x.lineWidth = 2; x.stroke();
+      x.fillStyle = "rgba(255,255,255,0.45)";
+      x.fillRect(102, 264, 10, 92);
     } else if (glass === "verde") {
       x.fillStyle = "#1e4d1a"; x.fill();
-      const glow = x.createRadialGradient(150, 290, 8, 150, 290, 62);
+      const glow = x.createRadialGradient(150, 300, 8, 150, 300, 62);
       glow.addColorStop(0, "rgba(140,210,90,0.30)"); glow.addColorStop(1, "rgba(140,210,90,0)");
-      x.fillStyle = glow; x.fillRect(88, 228, 124, 124);
+      x.fillStyle = glow; x.fillRect(88, 258, 124, 104);
+      x.strokeStyle = "rgba(200,255,180,0.35)"; x.lineWidth = 2; x.stroke();
+      x.fillStyle = "rgba(255,255,255,0.22)";
+      x.fillRect(102, 264, 8, 88);
     } else {
       x.fillStyle = "#6e3410"; x.fill();
-      const glow = x.createRadialGradient(150, 290, 8, 150, 290, 62);
+      const glow = x.createRadialGradient(150, 300, 8, 150, 300, 62);
       glow.addColorStop(0, "rgba(232,164,60,0.55)"); glow.addColorStop(1, "rgba(232,164,60,0)");
-      x.fillStyle = glow; x.fillRect(88, 228, 124, 124);
+      x.fillStyle = glow; x.fillRect(88, 258, 124, 104);
+      x.strokeStyle = "rgba(255,200,120,0.35)"; x.lineWidth = 2; x.stroke();
+      x.fillStyle = "rgba(255,255,255,0.22)";
+      x.fillRect(102, 264, 8, 88);
     }
-    // Brillo del vidrio y burbujas.
-    x.fillStyle = "rgba(255,255,255,0.22)";
-    x.fillRect(102, 240, 8, 110);
+    // Burbujas en el cuerpo.
     x.fillStyle = "rgba(255,255,255,0.35)";
-    [[116, 320, 3], [184, 300, 2.5], [134, 250, 2], [176, 250, 3], [150, 340, 2.5], [194, 290, 2]].forEach(function (b) {
+    [[116, 330, 3], [184, 310, 2.5], [134, 272, 2], [176, 272, 3], [150, 348, 2.5], [194, 300, 2]].forEach(function (b) {
       x.beginPath(); x.arc(b[0], b[1], b[2], 0, 7); x.fill();
     });
     // Banda del cuello con el color de la marca.
     if (brand) {
       x.fillStyle = brand.accent;
-      x.fillRect(127, 80, 46, 16);
+      x.fillRect(128, 66, 44, 14);
     }
     // Etiqueta propia por marca (cubre casi todo el cuerpo).
     if (brand) {
-      x.fillStyle = brand.labelBg; x.fillRect(100, 238, 100, 112);
-      x.fillStyle = brand.accent; x.fillRect(100, 238, 100, 7); x.fillRect(100, 343, 100, 7);
-      drawMotif(x, brand.motif || "star", 150, 264, 9, brand.labelText);
-      x.fillStyle = brand.labelText; x.textAlign = "center"; x.textBaseline = "alphabetic";
-      fitFont(x, brand.name.toUpperCase(), 88, 16, 10, "900", "Georgia, serif");
-      x.fillText(brand.name.toUpperCase(), 150, 292);
+      x.fillStyle = brand.labelBg; x.fillRect(100, 264, 100, 98);
+      x.fillStyle = brand.accent; x.fillRect(100, 264, 100, 7); x.fillRect(100, 355, 100, 7);
+      drawMotif(x, brand.motif || "star", 150, 282, 8, brand.labelText);
+      x.fillStyle = brand.labelText;
+      const nameEnd = drawName(x, brand.name, 150, 292, 88);
       x.font = "700 11px Georgia, serif";
-      x.fillText("CAGUAMA", 150, 312);
+      x.fillText("CAGUAMA", 150, nameEnd + 16);
       x.font = "400 10px Georgia, serif";
-      x.fillText(brand.size || "1 LITRO", 150, 330);
+      x.fillText(brand.size || "1 LITRO", 150, nameEnd + 32);
     }
     // Espuma al destapar (en la boca, se desvanece).
     if (foamAlpha > 0) {
       x.fillStyle = "rgba(255,253,242," + foamAlpha + ")";
       for (let i = 0; i < 8; i++) {
         x.beginPath();
-        x.arc(150 + Math.cos(i * 0.8) * 16, 62 - Math.sin(i) * 6, 4, 0, 7);
+        x.arc(150 + Math.cos(i * 0.8) * 16, 56 - Math.sin(i) * 6, 4, 0, 7);
         x.fill();
       }
     }
     // Corcholata dorada con estrías (se desvanece al destapar).
     if (capAlpha > 0) {
-      const capY = 30 - pop * 40;
+      const capY = 24 - pop * 40;
       x.save();
       x.globalAlpha = capAlpha;
       x.fillStyle = "#d4a017";
       x.beginPath();
-      x.moveTo(126, capY + 28); x.lineTo(126, capY + 6);
-      x.quadraticCurveTo(126, capY, 132, capY); x.lineTo(168, capY);
-      x.quadraticCurveTo(174, capY, 174, capY + 6); x.lineTo(174, capY + 28);
+      x.moveTo(128, capY + 28); x.lineTo(128, capY + 6);
+      x.quadraticCurveTo(128, capY, 134, capY); x.lineTo(166, capY);
+      x.quadraticCurveTo(172, capY, 172, capY + 6); x.lineTo(172, capY + 28);
       x.closePath(); x.fill();
       x.fillStyle = "rgba(120,70,0,0.55)";
-      for (let rx = 132; rx <= 170; rx += 7) x.fillRect(rx, capY + 2, 2, 24);
+      for (let rx = 134; rx <= 168; rx += 7) x.fillRect(rx, capY + 2, 2, 24);
       x.restore();
     }
-    // Moño en la base del cuello.
+    // Moño en el cuello (el hombro queda a la vista).
     x.fillStyle = bow;
-    x.beginPath(); x.moveTo(150, 174); x.lineTo(114, 154); x.lineTo(114, 192); x.closePath(); x.fill();
-    x.beginPath(); x.moveTo(150, 174); x.lineTo(186, 154); x.lineTo(186, 192); x.closePath(); x.fill();
-    x.beginPath(); x.arc(150, 174, 9, 0, 7); x.fill();
-    x.fillRect(142, 180, 5, 24); x.fillRect(153, 180, 5, 24);
+    x.beginPath(); x.moveTo(150, 112); x.lineTo(116, 94); x.lineTo(116, 130); x.closePath(); x.fill();
+    x.beginPath(); x.moveTo(150, 112); x.lineTo(184, 94); x.lineTo(184, 130); x.closePath(); x.fill();
+    x.beginPath(); x.arc(150, 112, 9, 0, 7); x.fill();
+    x.fillRect(142, 118, 5, 22); x.fillRect(153, 118, 5, 22);
   }
 
   function create(container, opts) {
