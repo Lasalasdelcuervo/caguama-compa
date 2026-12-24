@@ -211,6 +211,15 @@ export async function createBottleScene(container, opts) {
   cap.add(capTop);
   bottle.add(cap);
 
+  // Boca abierta: disco oscuro en la punta del cuello, oculto hasta destapar.
+  const mouth = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.17, 0.17, 0.02, 24),
+    new THREE.MeshStandardMaterial({ color: 0x1a0d02, roughness: 1 })
+  );
+  mouth.position.y = 2.70;
+  mouth.visible = false;
+  bottle.add(mouth);
+
   // Moño en la base del cuello (color elegido por el usuario).
   const bow = makeBow(o.bowColor);
   bow.group.position.set(0, 2.0, 0.21);
@@ -286,6 +295,7 @@ export async function createBottleScene(container, opts) {
       cap.rotation.z = popT * 4;
       capTop.material.transparent = true;
       capTop.material.opacity = Math.max(0, 1 - popT * 0.55);
+      if (popT < 0.05) mouth.visible = true; // la boca queda abierta a la vista
       foam.forEach((f, i) => {
         if (popT < 0.05) {
           f.visible = true;

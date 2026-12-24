@@ -1,10 +1,10 @@
 /* Caguama pa' mi compa — botella 2D (script clásico, siempre carga).
    Dibuja una CAGUAMA mexicana real, según las fotos de referencia
    (Corona Familiar 940 ml y Modelo Especial 1 L): cuello LARGO
-   (un tercio de la altura) que se ENSANCHA en una sola pendiente
-   continua hasta el cuerpo —sin cúpula ni esquina—, cuerpo recto,
-   corcholata dorada con estrías, banda en el cuello y moño EN EL
-   CUELLO (el hombro queda a la vista).
+   (un tercio de la altura), hombro amplio y gradual, y DESPUÉS
+   CUERPO RECTO (cilíndrico, casi la mitad de la altura) — no un
+   cono hasta la base. Corcholata dorada con estrías, banda en el
+   cuello y moño EN EL CUELLO (el hombro queda a la vista).
    Vidrio ámbar-marrón oscuro (Corona Familiar, Victoria, Tecate,
    Indio, Dos Equis Ámbar), claro con la cerveza dorada ADENTRO
    (Modelo, Pacífico, Sol, Carta Blanca) o verde (Dos Equis Lager).
@@ -12,7 +12,9 @@
    NUNCA el logotipo oficial): nombre en una o dos líneas como la
    etiqueta real ("CORONA / FAMILIAR", "MODELO / ESPECIAL"),
    "CAGUAMA" y el contenido ("940 ml" la Corona Familiar,
-   "1 LITRO" las demás).
+   "1 LITRO" las demás), bien arriba del borde inferior.
+   Al destapar, la corcholata desaparece y queda la BOCA ABIERTA
+   (elipse oscura en la punta del cuello).
    Es el respaldo cuando no hay WebGL o el módulo 3D no cargó
    (también en las pruebas con jsdom), y es la que se usa para el
    PNG de Instagram (siempre de frente).
@@ -82,15 +84,15 @@
     x.restore();
   }
 
-  /* Silueta de caguama: UNA sola pendiente continua del cuello al
-     cuerpo (sin hombro en cúpula). Coordenadas en el espacio 300x380. */
+  /* Silueta de caguama: cuello largo, hombro gradual y cuerpo
+     RECTO (cilíndrico) de y 200 a y 356. Coordenadas en 300x380. */
   function bottlePath(x) {
     x.beginPath();
     x.moveTo(96, 356);
-    x.lineTo(96, 264);
-    x.bezierCurveTo(104, 216, 127, 128, 128, 58);
+    x.lineTo(96, 200);
+    x.bezierCurveTo(102, 165, 126, 105, 128, 58);
     x.lineTo(172, 58);
-    x.bezierCurveTo(173, 128, 196, 216, 204, 264);
+    x.bezierCurveTo(174, 105, 198, 165, 204, 200);
     x.lineTo(204, 356);
     x.quadraticCurveTo(204, 368, 192, 368);
     x.lineTo(108, 368);
@@ -121,29 +123,29 @@
 
   /* Dibuja la caguama en el espacio 300x380 sobre el ctx dado.
      pop: 0 (cerrada) a 1 (destapada); capAlpha: 1 a 0 (la corcholata
-     se desvanece al destapar, la botella queda abierta, no flotando). */
-  function drawBottle(x, brand, bow, pop, capAlpha, foamAlpha) {
+     se desvanece al destapar); capGone: la botella queda abierta
+     con la boca a la vista, no con la tapa flotando. */
+  function drawBottle(x, brand, bow, pop, capAlpha, foamAlpha, capGone) {
     if (!x) return; // jsdom sin canvas: no hay contexto 2D, no se dibuja.
     x.clearRect(0, 0, 300, 380);
     const glass = (brand && brand.glass) || "ambar";
     // Vidrio + cerveza. El vidrio claro lleva la cerveza ADENTRO
-    // (inset) con borde pálido y brillo de cristal, para que se lea
-    // el líquido dorado dentro del vidrio y no una botella maciza.
+    // (inset, con borde pálido ancho y brillo) para que se lea el
+    // líquido dorado dentro del vidrio y no una botella maciza.
     if (glass === "clara") {
       bottlePath(x);
-      x.fillStyle = "rgba(247,234,208,0.55)"; x.fill();
+      const glassG = x.createLinearGradient(0, 58, 0, 368);
+      glassG.addColorStop(0, "rgba(255,252,240,0.9)");
+      glassG.addColorStop(1, "rgba(240,220,170,0.7)");
+      x.fillStyle = glassG; x.fill();
       x.strokeStyle = "rgba(255,255,255,0.95)"; x.lineWidth = 2; x.stroke();
       x.save();
-      x.translate(150, 210); x.scale(0.92, 0.96); x.translate(-150, -210);
+      x.translate(150, 210); x.scale(0.86, 0.94); x.translate(-150, -210);
       bottlePath(x);
-      const g = x.createLinearGradient(0, 58, 0, 368);
-      g.addColorStop(0, "#f2cd62"); g.addColorStop(0.6, "#e3a82e"); g.addColorStop(1, "#c8861a");
-      x.fillStyle = g; x.fill();
+      const liquidG = x.createRadialGradient(150, 300, 10, 150, 300, 130);
+      liquidG.addColorStop(0, "#f7d774"); liquidG.addColorStop(0.7, "#e3a82e"); liquidG.addColorStop(1, "#c8861a");
+      x.fillStyle = liquidG; x.fill();
       x.restore();
-      x.fillStyle = "rgba(255,255,255,0.5)";
-      x.fillRect(104, 270, 12, 88);
-      x.fillStyle = "rgba(150,90,10,0.25)";
-      x.fillRect(196, 270, 6, 88);
     } else if (glass === "verde") {
       bottlePath(x);
       x.fillStyle = "#1e4d1a"; x.fill();
@@ -151,8 +153,6 @@
       glow.addColorStop(0, "rgba(140,210,90,0.30)"); glow.addColorStop(1, "rgba(140,210,90,0)");
       x.fillStyle = glow; x.fillRect(88, 258, 124, 104);
       x.strokeStyle = "rgba(200,255,180,0.35)"; x.lineWidth = 2; x.stroke();
-      x.fillStyle = "rgba(255,255,255,0.22)";
-      x.fillRect(104, 270, 8, 88);
     } else {
       // Ámbar-marrón oscuro, con apenas un brillo cálido al centro.
       bottlePath(x);
@@ -161,12 +161,10 @@
       glow.addColorStop(0, "rgba(232,164,60,0.35)"); glow.addColorStop(1, "rgba(232,164,60,0)");
       x.fillStyle = glow; x.fillRect(88, 258, 124, 104);
       x.strokeStyle = "rgba(255,200,120,0.35)"; x.lineWidth = 2; x.stroke();
-      x.fillStyle = "rgba(255,255,255,0.22)";
-      x.fillRect(104, 270, 8, 88);
     }
-    // Burbujas en el cuello y a los lados de la etiqueta.
+    // Burbujas en el cuello y a los lados del hombro.
     x.fillStyle = "rgba(255,255,255,0.35)";
-    [[138, 100, 2.5], [162, 130, 2], [140, 160, 2.5], [160, 90, 2], [104, 276, 2.5], [196, 276, 2.5]].forEach(function (b) {
+    [[138, 100, 2.5], [162, 130, 2], [140, 160, 2.5], [160, 90, 2], [108, 185, 2.5], [192, 185, 2.5]].forEach(function (b) {
       x.beginPath(); x.arc(b[0], b[1], b[2], 0, 7); x.fill();
     });
     // Banda del cuello con el color de la marca.
@@ -174,17 +172,37 @@
       x.fillStyle = brand.accent;
       x.fillRect(128, 66, 44, 14);
     }
-    // Etiqueta propia por marca (cubre casi todo el cuerpo).
+    // Etiqueta propia por marca (cubre casi todo el cuerpo recto).
     if (brand) {
-      x.fillStyle = brand.labelBg; x.fillRect(100, 268, 100, 96);
-      x.fillStyle = brand.accent; x.fillRect(100, 268, 100, 6); x.fillRect(100, 358, 100, 6);
-      drawMotif(x, brand.motif || "star", 150, 288, 7, brand.labelText);
+      x.fillStyle = brand.labelBg; x.fillRect(100, 208, 100, 152);
+      x.fillStyle = brand.accent; x.fillRect(100, 208, 100, 6); x.fillRect(100, 354, 100, 6);
+      drawMotif(x, brand.motif || "star", 150, 244, 9, brand.labelText);
       x.fillStyle = brand.labelText;
-      const nameEnd = drawName(x, brand.name, 150, 296, 88);
+      const nameEnd = drawName(x, brand.name, 150, 266, 88);
       x.font = "700 11px Georgia, serif";
-      x.fillText("CAGUAMA", 150, nameEnd + 14);
+      x.fillText("CAGUAMA", 150, nameEnd + 18);
       x.font = "400 10px Georgia, serif";
-      x.fillText(brand.size || "1 LITRO", 150, nameEnd + 26);
+      x.fillText(brand.size || "1 LITRO", 150, nameEnd + 36);
+    }
+    // Brillo de cristal sobre la etiqueta (la etiqueta es brillosa):
+    // en el vidrio claro, franja ancha que muestra la cerveza dorada
+    // adentro; en el ámbar/verde, franja fina.
+    if (glass === "clara") {
+      const hi = x.createLinearGradient(104, 0, 126, 0);
+      hi.addColorStop(0, "rgba(255,255,255,0.55)"); hi.addColorStop(1, "rgba(255,255,255,0)");
+      x.fillStyle = hi; x.fillRect(104, 210, 22, 140);
+      x.fillStyle = "rgba(120,70,0,0.3)";
+      x.fillRect(192, 210, 6, 140);
+    } else {
+      x.fillStyle = "rgba(255,255,255,0.22)";
+      x.fillRect(104, 210, 8, 140);
+    }
+    // Boca abierta: elipse oscura en la punta del cuello.
+    if (capGone) {
+      x.fillStyle = "#2a1602";
+      x.beginPath(); x.ellipse(150, 58, 20, 5, 0, 0, Math.PI * 2); x.fill();
+      x.strokeStyle = "rgba(0,0,0,0.3)"; x.lineWidth = 1;
+      x.beginPath(); x.ellipse(150, 58, 20, 5, 0, 0, Math.PI * 2); x.stroke();
     }
     // Espuma al destapar (en la boca, se desvanece).
     if (foamAlpha > 0) {
@@ -228,14 +246,14 @@
     let bow = o.bowColor;
     let pop = 0, capAlpha = 1, foamAlpha = 0, capGone = false;
     function draw() {
-      drawBottle(canvas.getContext("2d"), brand, bow, pop, capGone ? 0 : capAlpha, foamAlpha);
+      drawBottle(canvas.getContext("2d"), brand, bow, pop, capGone ? 0 : capAlpha, foamAlpha, capGone);
     }
     draw();
     return {
       update: function (b, bowColor) { if (b) brand = b; if (bowColor) bow = bowColor; pop = 0; capAlpha = 1; foamAlpha = 0; capGone = false; draw(); },
       popCap: function () {
         // La corcholata salta y luego desaparece: la botella queda
-        // abierta, no con la tapa flotando encima.
+        // abierta, con la boca a la vista, no con la tapa flotando.
         let n = 0;
         const iv = setInterval(function () {
           pop = Math.min(1, pop + 0.2); foamAlpha = 0.9; draw();
@@ -284,7 +302,7 @@
     x.save();
     x.translate(210, 120);
     x.scale(2.2, 2.2);
-    drawBottle(x, o.brand, o.bowColor, 0, 1, 0);
+    drawBottle(x, o.brand, o.bowColor, 0, 1, 0, false);
     x.restore();
     // Textos.
     x.fillStyle = "#3a1c00"; x.textAlign = "center";

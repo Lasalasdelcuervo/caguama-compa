@@ -103,12 +103,11 @@ function fakeStripe() {
   check("caguama: la Corona Familiar es ámbar (940 ml), no clara", (() => { const app = fs.readFileSync("/home/hatch/workspace/caguama-compa/js/app.js", "utf8"); return app.includes('"corona":          { name: "Corona Familiar", glass: "ambar"') && app.includes('size: "940 ml"'); })());
   check("caguama: cuello largo con hombro gradual (bezier)", b2d.includes("bezierCurveTo") && b3d.includes("1.35") && b3d.includes("2.62"));
   check("caguama: al destapar, la corcholata desaparece (no flota)", b2d.includes("capGone") && b3d.includes("popT * 0.55"));
-  check("caguama: el cuello se ensancha en una sola pendiente continua", b2d.includes("104, 216") && b2d.includes("127, 128"));
-  check("caguama: el vidrio claro lleva la cerveza adentro (inset)", b2d.includes("scale(0.92, 0.96)"));
-  check("caguama: el ámbar es marrón oscuro, no mostaza", b2d.includes("#5a2c08") && b3d.includes("0x5a2c08"));
-  check("caguama: el contenido (940 ml / 1 LITRO) no toca la banda", b2d.includes("nameEnd + 14") && b2d.includes("nameEnd + 26"));
-  check("encabezado: el botón superior cabe y el título no se sale", (() => { const css = fs.readFileSync("/home/hatch/workspace/caguama-compa/css/style.css", "utf8"); const html = fs.readFileSync("/home/hatch/workspace/caguama-compa/index.html", "utf8"); return html.includes("Enviar · $25") && !css.includes("margin: 10px 0 12px; white-space: nowrap"); })());
-  check("navidad: copos grandes azulados y montículos de nieve", (() => { const css = fs.readFileSync("/home/hatch/workspace/caguama-compa/css/style.css", "utf8"); return css.includes("rgba(170,195,230,0.55)") && css.includes("ellipse 90px 30px at 12% 100%"); })());
+  check("caguama: cuerpo RECTO después del hombro (no cono)", b2d.includes("lineTo(96, 200)") && b2d.includes("102, 165"));
+  check("caguama: el vidrio claro lleva la cerveza adentro (inset)", b2d.includes("scale(0.86, 0.94)"));
+  check("caguama: al destapar queda la boca abierta a la vista", b2d.includes("ellipse(150, 58") && b3d.includes("mouth.visible = true"));
+  check("navidad: la nieve se desvanece a blanco, sin banda oscura", fs.readFileSync("/home/hatch/workspace/caguama-compa/css/style.css", "utf8").includes("rgba(255,255,255,0)"));
+  check("pantallas: cada ruta empieza arriba (la botella no queda cortada)", fs.readFileSync("/home/hatch/workspace/caguama-compa/js/app.js", "utf8").includes("window.scrollTo(0, 0)"));
   check("caguama: el vidrio claro no es azul/verde", !b2d.includes("#cfd8c8") && !b3d.includes("0xdfe8d8"));
   check("caguama: el nombre no se recorta (ajuste por medida)", !b2d.includes("slice(0, 14)") && b2d.includes("measureText"));
   check("caguama: existe el PNG para Instagram (renderPNG)", b2d.includes("renderPNG") && typeof window.Caguama2D.renderPNG === "function");

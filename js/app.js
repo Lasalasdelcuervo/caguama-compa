@@ -427,6 +427,7 @@ function viewPrivacy() {
 }
 
 function route() {
+  window.scrollTo(0, 0); // cada pantalla empieza arriba, la botella no queda cortada
   const h = location.hash || "#/";
   const search = new URLSearchParams(location.search);
   if (search.get("pago") === "exito") { viewExito(); return; }
