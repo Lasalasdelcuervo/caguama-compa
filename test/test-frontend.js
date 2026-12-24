@@ -100,6 +100,9 @@ function fakeStripe() {
   const b2d = fs.readFileSync("/home/hatch/workspace/caguama-compa/js/bottle2d.js", "utf8");
   const b3d = fs.readFileSync("/home/hatch/workspace/caguama-compa/js/bottle3d.js", "utf8");
   check("caguama: la etiqueta dice 1 LITRO, no 355 ml", b2d.includes("1 LITRO") && !b2d.includes("355 ml") && b3d.includes("1 LITRO") && !b3d.includes("355 ml"));
+  check("caguama: la Corona Familiar es ámbar (940 ml), no clara", (() => { const app = fs.readFileSync("/home/hatch/workspace/caguama-compa/js/app.js", "utf8"); return app.includes('"corona":          { name: "Corona Familiar", glass: "ambar"') && app.includes('size: "940 ml"'); })());
+  check("caguama: cuello largo con hombro gradual (bezier)", b2d.includes("bezierCurveTo") && b3d.includes("1.35") && b3d.includes("2.62"));
+  check("caguama: al destapar, la corcholata desaparece (no flota)", b2d.includes("capGone") && b3d.includes("popT * 0.55"));
   check("caguama: el vidrio claro no es azul/verde", !b2d.includes("#cfd8c8") && !b3d.includes("0xdfe8d8"));
   check("caguama: el nombre no se recorta (ajuste por medida)", !b2d.includes("slice(0, 14)") && b2d.includes("measureText"));
   check("caguama: existe el PNG para Instagram (renderPNG)", b2d.includes("renderPNG") && typeof window.Caguama2D.renderPNG === "function");
@@ -120,7 +123,7 @@ function fakeStripe() {
   window.dispatchEvent(new window.Event("hashchange"));
   await sleep(800);
   check("crear: 10 marcas para elegir", qa(".brand-pick").length === 10, "hay " + qa(".brand-pick").length);
-  check("crear: están las marcas de México", ["Corona Extra", "Modelo Especial", "Victoria", "Pacífico", "Tecate", "Indio", "Dos Equis Lager", "Dos Equis Ámbar", "Sol", "Carta Blanca"].every((n) => text().includes(n)));
+  check("crear: están las marcas de México", ["Corona Familiar", "Modelo Especial", "Victoria", "Pacífico", "Tecate", "Indio", "Dos Equis Lager", "Dos Equis Ámbar", "Sol", "Carta Blanca"].every((n) => text().includes(n)));
   check("crear: 10 colores de moño", qa(".bow-pick").length === 10, "hay " + qa(".bow-pick").length);
   check("crear: vista previa de la botella", await waitFor("#preview-bottle canvas", 5000));
   check("crear: campos tu nombre / tu compa / mensaje", !!q("#sender-name") && !!q("#friend-name") && !!q("#message"));

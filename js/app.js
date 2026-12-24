@@ -20,16 +20,16 @@ const PRICE = 25;
 const CLAIM_MXN = 20;
 
 const BRANDS = {
-  "corona":          { name: "Corona Extra",    glass: "clara", labelBg: "#f4f1e6", labelText: "#003da5", accent: "#d4a017", motif: "crown",   sub: "LA CERVEZA MÁS FINA" },
-  "modelo":          { name: "Modelo Especial", glass: "ambar", labelBg: "#f7ead0", labelText: "#7a5a12", accent: "#c8a24a", motif: "star",    sub: "CERVEZA ESPECIAL" },
-  "victoria":        { name: "Victoria",        glass: "ambar", labelBg: "#fbeed3", labelText: "#a6192e", accent: "#d4a017", motif: "v",       sub: "DESDE 1865" },
-  "pacifico":        { name: "Pacífico",        glass: "clara", labelBg: "#fff3bf", labelText: "#0b4f8a", accent: "#f2b705", motif: "anchor",  sub: "CERVEZA DEL PACÍFICO" },
-  "tecate":          { name: "Tecate",          glass: "ambar", labelBg: "#fdeceb", labelText: "#d22630", accent: "#7a1010", motif: "t",       sub: "CERVEZA ORIGINAL" },
-  "indio":           { name: "Indio",           glass: "ambar", labelBg: "#eef3e6", labelText: "#1d4d2b", accent: "#c8a24a", motif: "diamond", sub: "CERVEZA" },
-  "dos-equis":       { name: "Dos Equis Lager", glass: "verde", labelBg: "#fdf6ec", labelText: "#c8102e", accent: "#1d4d2b", motif: "xx",      sub: "CERVEZA LAGER" },
-  "dos-equis-ambar": { name: "Dos Equis Ámbar", glass: "ambar", labelBg: "#f7ead0", labelText: "#8a5a00", accent: "#c8102e", motif: "xx",      sub: "CERVEZA ÁMBAR" },
-  "sol":             { name: "Sol",             glass: "clara", labelBg: "#fff7cc", labelText: "#c8102e", accent: "#f6c343", motif: "sun",     sub: "CERVEZA" },
-  "carta-blanca":    { name: "Carta Blanca",    glass: "ambar", labelBg: "#eef2f8", labelText: "#1f4e79", accent: "#c8102e", motif: "cb",      sub: "CERVEZA" },
+  "corona":          { name: "Corona Familiar", glass: "ambar", labelBg: "#f4f1e6", labelText: "#a6192e", accent: "#d4a017", motif: "crown",   sub: "LA CERVEZA MÁS FINA", size: "940 ml" },
+  "modelo":          { name: "Modelo Especial", glass: "clara", labelBg: "#f7ead0", labelText: "#1a1a1a", accent: "#c8a24a", motif: "star",    sub: "CERVEZA ESPECIAL", size: "1 LITRO" },
+  "victoria":        { name: "Victoria",        glass: "ambar", labelBg: "#fbeed3", labelText: "#a6192e", accent: "#d4a017", motif: "v",       sub: "DESDE 1865", size: "1 LITRO" },
+  "pacifico":        { name: "Pacífico",        glass: "clara", labelBg: "#fff3bf", labelText: "#0b4f8a", accent: "#f2b705", motif: "anchor",  sub: "CERVEZA DEL PACÍFICO", size: "1 LITRO" },
+  "tecate":          { name: "Tecate",          glass: "ambar", labelBg: "#fdeceb", labelText: "#d22630", accent: "#7a1010", motif: "t",       sub: "CERVEZA ORIGINAL", size: "1 LITRO" },
+  "indio":           { name: "Indio",           glass: "ambar", labelBg: "#eef3e6", labelText: "#1d4d2b", accent: "#c8a24a", motif: "diamond", sub: "CERVEZA", size: "1 LITRO" },
+  "dos-equis":       { name: "Dos Equis Lager", glass: "verde", labelBg: "#fdf6ec", labelText: "#c8102e", accent: "#1d4d2b", motif: "xx",      sub: "CERVEZA LAGER", size: "1 LITRO" },
+  "dos-equis-ambar": { name: "Dos Equis Ámbar", glass: "ambar", labelBg: "#f7ead0", labelText: "#8a5a00", accent: "#c8102e", motif: "xx",      sub: "CERVEZA ÁMBAR", size: "1 LITRO" },
+  "sol":             { name: "Sol",             glass: "clara", labelBg: "#fff7cc", labelText: "#c8102e", accent: "#f6c343", motif: "sun",     sub: "CERVEZA", size: "1 LITRO" },
+  "carta-blanca":    { name: "Carta Blanca",    glass: "clara", labelBg: "#eef2f8", labelText: "#1f4e79", accent: "#c8102e", motif: "cb",      sub: "CERVEZA", size: "1 LITRO" },
 };
 
 const BOW_COLORS = {

@@ -27,8 +27,8 @@ async function loadThree() {
 }
 
 const GLASS = {
-  clara: { color: 0xe9e2c8, opacity: 0.35 }, // claro pajizo, nunca azul
-  ambar: { color: 0x7a3c10, opacity: 0.85 },
+  clara: { color: 0xe9e2c8, opacity: 0.35 }, // claro: se ve la cerveza dorada
+  ambar: { color: 0x6e3410, opacity: 0.75 }, // marrón: brilla la cerveza
   verde: { color: 0x1e4d1a, opacity: 0.85 },
 };
 
@@ -96,7 +96,7 @@ function labelTexture(brand) {
   while (x.measureText(name).width > 460 && size > 34) { size -= 4; x.font = "900 " + size + "px Georgia, serif"; }
   x.fillText(name, 256, 150);
   x.font = "700 30px Georgia, serif";
-  x.fillText("CAGUAMA · 1 LITRO", 256, 212);
+  x.fillText("CAGUAMA · " + (brand.size || "1 LITRO"), 256, 212);
   x.font = "400 22px Georgia, serif";
   x.fillText(brand.sub || "CERVEZA", 256, 256);
   const t = new THREE.CanvasTexture(c);
@@ -137,8 +137,8 @@ export async function createBottleScene(container, opts) {
   const scene = new THREE.Scene();
   scene.background = null;
   const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
-  camera.position.set(0, 1.85, 6.4);
-  camera.lookAt(0, 1.45, 0);
+  camera.position.set(0, 1.7, 5.6);
+  camera.lookAt(0, 1.35, 0);
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   container.appendChild(renderer.domElement);
@@ -152,15 +152,16 @@ export async function createBottleScene(container, opts) {
   const bottle = new THREE.Group();
   scene.add(bottle);
 
-  // Perfil de la caguama 1L (radio, altura): cuerpo ancho, hombro
-  // redondo, cuello corto.
+  // Perfil de la caguama (radio, altura), según las fotos de
+  // referencia: cuello LARGO (un tercio de la altura), hombro
+  // amplio y gradual, cuerpo recto.
   const profile = [
-    [0.0, 0.0], [0.55, 0.0], [0.66, 0.05], [0.69, 0.14], [0.69, 1.8],
-    [0.66, 1.98], [0.55, 2.16], [0.36, 2.32], [0.27, 2.44], [0.25, 2.62],
-    [0.25, 2.74], [0.28, 2.76], [0.28, 2.82], [0.0, 2.82],
+    [0.0, 0.0], [0.4, 0.0], [0.47, 0.05], [0.48, 0.14], [0.48, 1.35],
+    [0.45, 1.55], [0.36, 1.78], [0.25, 1.98], [0.19, 2.14], [0.19, 2.32],
+    [0.19, 2.62], [0.21, 2.64], [0.21, 2.7], [0.0, 2.7],
   ].map((p) => new THREE.Vector2(p[0], p[1]));
   const glassMat = new THREE.MeshPhysicalMaterial({
-    color: 0x7a3c10, transparent: true, opacity: 0.85,
+    color: 0x6e3410, transparent: true, opacity: 0.75,
     roughness: 0.08, metalness: 0, clearcoat: 0.8, clearcoatRoughness: 0.15,
     side: THREE.DoubleSide,
   });
@@ -169,32 +170,32 @@ export async function createBottleScene(container, opts) {
 
   // Líquido ámbar dentro (un poco más chico que el vidrio).
   const liquid = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.64, 0.64, 1.75, 32),
+    new THREE.CylinderGeometry(0.44, 0.44, 1.3, 32),
     new THREE.MeshStandardMaterial({ color: 0xd88f1a, roughness: 0.25, transparent: true, opacity: 0.92 })
   );
-  liquid.position.y = 0.95;
+  liquid.position.y = 0.7;
   bottle.add(liquid);
 
   // Etiqueta: cilindro parcial al frente del cuerpo, con la marca.
   const labelMat = new THREE.MeshStandardMaterial({ roughness: 0.6, metalness: 0 });
   const label = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.705, 0.705, 0.95, 32, 1, true, -1.15, 2.3),
+    new THREE.CylinderGeometry(0.495, 0.495, 0.95, 32, 1, true, -1.15, 2.3),
     labelMat
   );
-  label.position.y = 1.05;
+  label.position.y = 0.85;
   bottle.add(label);
 
   // Corcholata dorada.
   const capMat = new THREE.MeshStandardMaterial({ color: 0xd4a017, roughness: 0.3, metalness: 0.7 });
   const cap = new THREE.Group();
-  const capTop = new THREE.Mesh(new THREE.CylinderGeometry(0.29, 0.29, 0.2, 24), capMat);
-  capTop.position.y = 2.84;
+  const capTop = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.16, 24), capMat);
+  capTop.position.y = 2.72;
   cap.add(capTop);
   bottle.add(cap);
 
-  // Moño en el cuello (color elegido por el usuario).
+  // Moño en la base del cuello (color elegido por el usuario).
   const bow = makeBow(o.bowColor);
-  bow.group.position.set(0, 2.5, 0.28);
+  bow.group.position.set(0, 2.0, 0.21);
   bow.group.rotation.x = -0.15;
   bottle.add(bow.group);
 
@@ -259,7 +260,7 @@ export async function createBottleScene(container, opts) {
     if (o.autoRotate) bottle.rotation.y = t * 0.45;
     for (const b of bubbles) {
       b.position.y += b.userData.speed * 0.016;
-      if (b.position.y > 1.8) b.position.y = 0.15;
+      if (b.position.y > 1.3) b.position.y = 0.15;
     }
     if (popped) {
       popT += 0.016;
@@ -274,7 +275,7 @@ export async function createBottleScene(container, opts) {
           f.userData.vx = Math.cos(a) * (0.8 + Math.random());
           f.userData.vz = Math.sin(a) * (0.8 + Math.random());
           f.userData.vy = 1.6 + Math.random() * 1.4;
-          f.position.set(0, 3.1, 0);
+          f.position.set(0, 2.78, 0);
           f.material.opacity = 0.95;
         }
         f.position.x += (f.userData.vx || 0) * 0.016;
